@@ -1,0 +1,99 @@
+{
+  "employees": [
+    {
+      "id": "emp-1",
+      "name": "Nguyễn Văn An",
+      "phone": "0912345678",
+      "role": "Thu ngân (Cashier)",
+      "hourlyWage": 25000,
+      "status": "active",
+      "createdAt": "2026-05-20T08:00:00.000Z"
+    },
+    {
+      "id": "emp-2",
+      "name": "Trần Thị Bình",
+      "phone": "0987654321",
+      "role": "Phục vụ (Waiter)",
+      "hourlyWage": 22000,
+      "status": "active",
+      "createdAt": "2026-05-21T09:00:00.000Z"
+    },
+    {
+      "id": "emp-3",
+      "name": "Lê Hoàng Hải",
+      "phone": "0905556677",
+      "role": "Nhân viên Bếp (Kitchen Staff)",
+      "hourlyWage": 30000,
+      "status": "active",
+      "createdAt": "2026-05-22T10:00:00.000Z"
+    }
+  ],
+  "shifts": [
+    {
+      "id": "shift-1",
+      "employeeId": "emp-1",
+      "date": "2026-05-26",
+      "startTime": "08:00",
+      "endTime": "12:00",
+      "status": "Completed"
+    },
+    {
+      "id": "shift-2",
+      "employeeId": "emp-2",
+      "date": "2026-05-26",
+      "startTime": "12:00",
+      "endTime": "17:00",
+      "status": "Scheduled"
+    },
+    {
+      "id": "shift-3",
+      "employeeId": "emp-3",
+      "date": "2026-05-26",
+      "startTime": "17:00",
+      "endTime": "22:00",
+      "status": "Scheduled"
+    },
+    {
+      "id": "shift-4",
+      "employeeId": "emp-1",
+      "date": "2026-05-25",
+      "startTime": "08:00",
+      "endTime": "12:00",
+      "status": "Completed"
+    },
+    {
+      "id": "shift-5",
+      "employeeId": "emp-2",
+      "date": "2026-05-25",
+      "startTime": "13:00",
+      "endTime": "18:00",
+      "status": "Completed"
+    }
+  ],
+  "timekeeping": [
+    {
+      "id": "time-1",
+      "employeeId": "emp-1",
+      "checkInTime": "2026-05-25T07:55:00.000Z",
+      "checkOutTime": "2026-05-25T12:05:00.000Z",
+      "actualHours": 4.17,
+      "notes": "Đi làm đúng giờ"
+    },
+    {
+      "id": "time-2",
+      "employeeId": "emp-2",
+      "checkInTime": "2026-05-25T12:58:00.000Z",
+      "checkOutTime": "2026-05-25T18:02:00.000Z",
+      "actualHours": 5.07,
+      "notes": "Tăng ca 2 phút bàn giao ca"
+    },
+    {
+      "id": "time-3",
+      "employeeId": "emp-1",
+      "checkInTime": "2026-05-26T07:58:00.000Z",
+      "checkOutTime": "2026-05-26T12:02:00.000Z",
+      "actualHours": 4.07,
+      "notes": "Đúng giờ"
+    }
+  ]
+}
