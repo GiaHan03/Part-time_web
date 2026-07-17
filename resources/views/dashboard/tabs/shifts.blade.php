@@ -1,5 +1,11 @@
 <!-- ----------------- 3. SHIFTS VIEW (UNIFIED) ----------------- -->
             <section id="view-shifts" class="tab-view hidden space-y-6">
+                <!-- Shift Alert Banner -->
+                <div id="global-shift-alert" class="hidden bg-rose-500/90 border border-rose-600 rounded-xl px-6 py-2.5 text-white shadow-md relative z-10 flex items-center justify-center gap-3 transition-all duration-500 mb-4">
+                    <i class="fa-solid fa-bullhorn text-sm animate-bounce shrink-0"></i>
+                    <div id="global-shift-alert-text" class="text-xs font-bold tracking-wide text-center"></div>
+                </div>
+
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-2xl font-bold tracking-tight text-white">Lịch làm việc</h2>
@@ -138,7 +144,7 @@
 
                         <!-- Panel 2: Duyệt yêu cầu (only for managers) -->
                         @can('manage_shifts')
-                            <div class="glass-panel p-5 rounded-2xl flex flex-col gap-4 flex-1 min-h-[320px] max-h-[600px] border-t-2 border-t-amber-500/50 shadow-2xl shadow-amber-900/10 relative overflow-hidden group">
+                            <div class="glass-panel p-5 rounded-2xl flex flex-col gap-4 border-t-2 border-t-amber-500/50 shadow-2xl shadow-amber-900/10 relative group">
                                 <!-- Decorative bg -->
                                 <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl group-hover:bg-amber-500/20 transition-all duration-700 pointer-events-none"></div>
 
@@ -152,7 +158,7 @@
                                             class="bg-amber-500/20 border border-amber-500/30 text-amber-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-inner">0</span>
                                     </div>
                                     <div id="sidebar-registrations-list"
-                                        class="overflow-y-auto custom-scrollbar flex-1 flex flex-col gap-3 pr-1 mt-3">
+                                        class="flex flex-col gap-3 pr-1 mt-3">
                                         <div class="text-center text-slate-500 py-6 text-xs">Không có yêu cầu chờ duyệt.</div>
                                     </div>
                                 </div>

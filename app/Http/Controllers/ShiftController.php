@@ -58,6 +58,18 @@ class ShiftController extends Controller
             'endTime' => 'required|date_format:H:i|after:startTime',
         ]);
 
+        $dateStr = $request->date;
+        $dayOfWeek = date('w', strtotime($dateStr));
+        $maxSlots = ($dayOfWeek == 0 || $dayOfWeek == 6) ? 7 : 5;
+        $currentCount = Shift::where('date', $dateStr)
+            ->where('startTime', $request->startTime)
+            ->where('endTime', $request->endTime)
+            ->count();
+            
+        if ($currentCount >= $maxSlots) {
+            return response()->json(['error' => 'Ca này đã đầy, không thể thêm!'], 400);
+        }
+
         if ($request->employeeId) {
             $conflict = Shift::where('employeeId', $request->employeeId)
                 ->where('date', $request->date)
@@ -232,6 +244,18 @@ class ShiftController extends Controller
 
         $startTime = $request->startTime ?? $shift->startTime;
         $endTime = $request->endTime ?? $shift->endTime;
+        
+        $dayOfWeek = date('w', strtotime($request->date));
+        $maxSlots = ($dayOfWeek == 0 || $dayOfWeek == 6) ? 7 : 5;
+        $currentCount = Shift::where('date', $request->date)
+            ->where('startTime', $startTime)
+            ->where('endTime', $endTime)
+            ->where('id', '!=', $id)
+            ->count();
+
+        if ($currentCount >= $maxSlots) {
+            return response()->json(['error' => 'Ca đích đã đầy, không thể chuyển sang!'], 400);
+        }
         
         // Check conflict if changing date or time
         $conflict = Shift::where('employeeId', $empId)

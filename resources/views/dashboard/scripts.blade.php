@@ -55,8 +55,21 @@
             }, 30000);
 
             // Set default date for shift modal to today
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayDate = new Date();
+            const todayStr = todayDate.toISOString().split('T')[0];
             document.getElementById('shift-date-field').value = todayStr;
+
+            // Set default payroll month and year to current
+            const pMonth = document.getElementById('payroll-month');
+            const pYear = document.getElementById('payroll-year');
+            if(pMonth && pYear) {
+                pMonth.value = todayDate.getMonth() + 1;
+                // Add current year to options if not exists
+                if(![...pYear.options].some(o => o.value == todayDate.getFullYear())) {
+                    pYear.add(new Option(todayDate.getFullYear(), todayDate.getFullYear()));
+                }
+                pYear.value = todayDate.getFullYear();
+            }
 
             // Restore last active tab from localStorage
             const savedTab = localStorage.getItem('activeTab');
@@ -1058,7 +1071,7 @@
 
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="8" class="p-8 text-center text-slate-500">Đang tổng hợp dữ liệu và tính lương...</td>
+                    <td colspan="7" class="p-8 text-center text-slate-500">Đang tổng hợp dữ liệu và tính lương...</td>
                 </tr>
             `;
 
@@ -1072,7 +1085,7 @@
                 if (data.report.length === 0) {
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="8" class="p-8 text-center text-slate-500">Tháng này chưa ghi nhận ca làm hay chấm công thành công nào.</td>
+                            <td colspan="7" class="p-8 text-center text-slate-500">Tháng này chưa ghi nhận ca làm hay chấm công thành công nào.</td>
                         </tr>
                     `;
                     return;
@@ -1108,12 +1121,12 @@
                             <div class="text-[10px] text-slate-500 font-mono">${p.employeeId} | ${p.role}</div>
                         </td>
                         <td class="p-4">
-                            <div class="text-slate-300 font-mono text-[12px]">${p.basicSalary.toLocaleString('vi-VN')} đ</div>
-                            <div class="text-[10px] text-slate-500 font-mono">${p.totalHours}h x ${p.hourlyWage/1000}k</div>
+                            <div class="text-slate-300 font-mono text-[12px]">${p.hourlyWage.toLocaleString('vi-VN')} đ/h</div>
                         </td>
-                        <td class="p-4 font-mono text-slate-300 text-[12px]">${p.allowance.toLocaleString('vi-VN')} đ</td>
-                        <td class="p-4 font-mono text-emerald-400 text-[12px]">+${p.bonus.toLocaleString('vi-VN')} đ</td>
+                        <td class="p-4 font-mono text-slate-300 text-[12px]">${p.totalHours} h</td>
+                        <td class="p-4 font-mono text-emerald-400 text-[12px]">${p.bonus > 0 ? '+' : ''}${p.bonus.toLocaleString('vi-VN')} đ</td>
                         <td class="p-4 font-mono text-rose-400 text-[12px]">${p.penalty > 0 ? '-' : ''}${p.penalty.toLocaleString('vi-VN')} đ</td>
+                        <td class="p-4 font-mono text-rose-400 text-[12px]">${p.advance > 0 ? '-' : ''}${p.advance.toLocaleString('vi-VN')} đ</td>
                         <td class="p-4 text-right font-mono font-bold text-amber-400 text-[14px]">${p.totalWage.toLocaleString('vi-VN')} đ</td>
                         <td class="p-4 text-center">${statusBadge}</td>
                         <td class="p-4 text-center">${actionBtns}</td>
@@ -1123,7 +1136,7 @@
             } catch (err) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="8" class="p-8 text-center text-rose-500">Không thể kết nối đến máy chủ tính lương!</td>
+                        <td colspan="7" class="p-8 text-center text-rose-500">Không thể kết nối đến máy chủ tính lương!</td>
                     </tr>
                 `;
             }
@@ -1218,7 +1231,6 @@
         // PAYROLL MODALS & ACTIONS
         function openPayrollAdjustmentModal(p) {
             document.getElementById('adj-emp-id').value = p.employeeId;
-            document.getElementById('adj-allowance').value = p.allowance || 0;
             document.getElementById('adj-bonus').value = p.bonus || 0;
             document.getElementById('adj-penalty').value = p.penalty || 0;
             const modal = document.getElementById('modal-payroll-adjustment');
@@ -1244,7 +1256,6 @@
                 employeeId: empId,
                 month: parseInt(month),
                 year: parseInt(year),
-                allowance: parseFloat(document.getElementById('adj-allowance').value) || 0,
                 bonus: parseFloat(document.getElementById('adj-bonus').value) || 0,
                 penalty: parseFloat(document.getElementById('adj-penalty').value) || 0,
             };
@@ -1306,8 +1317,8 @@
 <div class="flex justify-between"><span>Tổng giờ:</span> <span>${p.totalHours}</span></div>
 <div class="flex justify-between"><span>Lương giờ:</span> <span>${p.hourlyWage.toLocaleString('vi-VN')} đ</span></div>
 <div class="border-t border-dashed border-slate-300 my-2"></div>
-<div class="flex justify-between font-bold"><span>Lương cơ bản:</span> <span>${p.basicSalary.toLocaleString('vi-VN')} đ</span></div>
-<div class="flex justify-between"><span>Phụ cấp:</span> <span>${p.allowance.toLocaleString('vi-VN')} đ</span></div>
+<div class="flex justify-between font-bold"><span>Tổng lương cơ bản:</span> <span>${p.basicSalary.toLocaleString('vi-VN')} đ</span></div>
+<div class="flex justify-between text-rose-400"><span>Đã ứng:</span> <span>${p.advance > 0 ? '-' : ''}${p.advance.toLocaleString('vi-VN')} đ</span></div>
 <div class="flex justify-between"><span>Thưởng:</span> <span>${p.bonus.toLocaleString('vi-VN')} đ</span></div>
 <div class="flex justify-between"><span>Phạt:</span> <span>${p.penalty > 0 ? '-' : ''}${p.penalty.toLocaleString('vi-VN')} đ</span></div>
 <div class="border-t-2 border-black my-2"></div>
@@ -1326,6 +1337,275 @@
             modal.firstElementChild.classList.remove('scale-100');
             modal.firstElementChild.classList.add('scale-95');
             setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 200);
+        }
+
+        // ============================
+        // SALARY ADVANCE FUNCTIONS
+        // ============================
+        function openAdvanceModal() {
+            const modal = document.getElementById('modal-salary-advance');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => { modal.firstElementChild.classList.remove('scale-95'); modal.firstElementChild.classList.add('scale-100'); }, 10);
+
+            // Populate employees select
+            const empSelect = document.getElementById('adv-employee-id');
+            empSelect.innerHTML = '<option value="">-- Chọn nhân viên --</option>';
+            if (typeof employees !== 'undefined' && employees.length > 0) {
+                employees.forEach(emp => {
+                    if (emp.status === 'active') {
+                        empSelect.innerHTML += `<option value="${emp.id}">${emp.name} (${emp.id})</option>`;
+                    }
+                });
+            }
+
+            document.getElementById('adv-date').value = new Date().toISOString().split('T')[0];
+            fetchAdvances();
+        }
+
+        function closeAdvanceModal() {
+            const modal = document.getElementById('modal-salary-advance');
+            modal.firstElementChild.classList.remove('scale-100');
+            modal.firstElementChild.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 200);
+        }
+
+        // Tải thông tin hạn mức ứng lương của 1 nhân viên (để hiển thị panel)
+        async function loadAdvanceInfo(employeeId) {
+            const infoPanel = document.getElementById('adv-salary-info');
+            if (!employeeId) { infoPanel.classList.add('hidden'); return; }
+
+            const year  = document.getElementById('payroll-year').value;
+            const month = document.getElementById('payroll-month').value;
+
+            try {
+                const [payrollRes, advRes] = await Promise.all([
+                    fetch(`/api/payroll?month=${month}&year=${year}`),
+                    fetch(`/api/salary-advances?month=${month}&year=${year}`)
+                ]);
+                const payrollData = await payrollRes.json();
+                const advData = await advRes.json();
+
+                const empPayroll = (payrollData.report || []).find(r => r.employeeId === employeeId);
+                const earned = empPayroll ? empPayroll.basicSalary : 0;
+                const maxAllowed = earned * 0.5;
+
+                const advCount = advData.filter(a => a.employee_id === employeeId && ['pending','approved'].includes(a.status)).length;
+
+                document.getElementById('adv-info-earned').textContent  = Number(earned).toLocaleString('vi-VN') + ' đ';
+                document.getElementById('adv-info-max').textContent      = Number(maxAllowed).toLocaleString('vi-VN') + ' đ';
+                document.getElementById('adv-info-count').textContent    = advCount + ' / 2 lần';
+                document.getElementById('adv-info-count').className      = advCount >= 2
+                    ? 'font-bold text-rose-600'
+                    : 'font-bold text-emerald-600';
+
+                infoPanel.classList.remove('hidden');
+
+                // Gợi ý max cho trường số tiền
+                if (maxAllowed > 0) {
+                    document.getElementById('adv-amount').max = maxAllowed;
+                    document.getElementById('adv-amount').placeholder = `Tối đa ${Number(maxAllowed).toLocaleString('vi-VN')} đ`;
+                }
+            } catch(_) {
+                infoPanel.classList.add('hidden');
+            }
+        }
+
+        function onAdvEmployeeChange() {
+            const empId = document.getElementById('adv-employee-id').value;
+            loadAdvanceInfo(empId);
+        }
+
+        async function fetchAdvances() {
+            const tbody = document.getElementById('advances-tbody');
+            tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-orange-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải...</td></tr>`;
+
+            const year = document.getElementById('payroll-year').value;
+            const month = document.getElementById('payroll-month').value;
+
+            try {
+                const res = await fetch(`/api/salary-advances?month=${month}&year=${year}`);
+                if (!res.ok) throw new Error('Server error');
+                const data = await res.json();
+
+                if (data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-orange-300">Không có dữ liệu ứng lương trong tháng này.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                data.forEach(adv => {
+                    let statusBadge = '';
+                    let actionBtns  = '';
+                    let managerNote = '';
+
+                    if (adv.status === 'pending') {
+                        statusBadge = `<span class="px-2 py-1 bg-amber-100 text-amber-600 rounded-full text-[10px] font-semibold border border-amber-200">Chờ duyệt</span>`;
+                        actionBtns  = `
+                            <button onclick="updateAdvanceStatus(${adv.id}, 'approved')" class="text-emerald-600 hover:text-emerald-700 mr-2 w-7 h-7 rounded-full bg-emerald-100 hover:bg-emerald-200 inline-flex items-center justify-center transition" title="Duyệt"><i class="fa-solid fa-check text-[10px]"></i></button>
+                            <button onclick="updateAdvanceStatus(${adv.id}, 'rejected')" class="text-rose-500 hover:text-rose-700 w-7 h-7 rounded-full bg-rose-100 hover:bg-rose-200 inline-flex items-center justify-center transition" title="Từ chối"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+                        `;
+                        managerNote = `<span class="text-gray-300 italic text-[10px]">—</span>`;
+                    } else if (adv.status === 'approved') {
+                        statusBadge = `<span class="px-2 py-1 bg-emerald-100 text-emerald-600 rounded-full text-[10px] font-semibold border border-emerald-200">Đã duyệt</span>`;
+                        actionBtns  = `<span class="text-gray-400 text-[10px]">Đã xử lý</span>`;
+                        managerNote = adv.manager_note
+                            ? `<span class="text-emerald-600 text-[10px]" title="${adv.manager_note}"><i class="fa-solid fa-comment-dots mr-1"></i>${adv.manager_note.length > 30 ? adv.manager_note.substring(0,30)+'…' : adv.manager_note}</span>`
+                            : `<span class="text-gray-300 italic text-[10px]">—</span>`;
+                    } else {
+                        statusBadge = `<span class="px-2 py-1 bg-rose-100 text-rose-500 rounded-full text-[10px] font-semibold border border-rose-200">Từ chối</span>`;
+                        actionBtns  = `<span class="text-gray-400 text-[10px]">Đã xử lý</span>`;
+                        managerNote = adv.manager_note
+                            ? `<span class="text-rose-400 text-[10px]" title="${adv.manager_note}"><i class="fa-solid fa-comment-dots mr-1"></i>${adv.manager_note.length > 30 ? adv.manager_note.substring(0,30)+'…' : adv.manager_note}</span>`
+                            : `<span class="text-gray-300 italic text-[10px]">—</span>`;
+                    }
+
+                    const dateStr = new Date(adv.date).toLocaleDateString('vi-VN');
+                    const empName = adv.employee ? adv.employee.name : 'N/A';
+                    const empCode = adv.employee ? adv.employee.id : '';
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-orange-50/60 transition border-b border-orange-50">
+                            <td class="p-3 font-mono text-[10px] text-gray-500">${dateStr}</td>
+                            <td class="p-3">
+                                <div class="font-semibold text-gray-700 text-[11px]">${empName}</div>
+                                <div class="text-[9px] text-gray-400">${empCode}</div>
+                            </td>
+                            <td class="p-3 font-mono text-orange-500 font-bold">${Number(adv.amount).toLocaleString('vi-VN')} đ</td>
+                            <td class="p-3 text-[10px] text-gray-500 max-w-[120px] truncate" title="${adv.reason || ''}">${adv.reason || '-'}</td>
+                            <td class="p-3 text-center">${statusBadge}</td>
+                            <td class="p-3 max-w-[160px]">${managerNote}</td>
+                            <td class="p-3 text-center">${actionBtns}</td>
+                        </tr>
+                    `;
+                });
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-rose-500"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Lỗi tải dữ liệu.</td></tr>`;
+            }
+        }
+
+        async function createSalaryAdvance(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+
+            const payload = {
+                employee_id: document.getElementById('adv-employee-id').value,
+                amount: document.getElementById('adv-amount').value,
+                date: document.getElementById('adv-date').value,
+                reason: document.getElementById('adv-reason').value
+            };
+
+            try {
+                const res = await fetch('/api/salary-advances', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    showToast("Tạo yêu cầu ứng lương thành công!", "success");
+                    document.getElementById('form-salary-advance').reset();
+                    document.getElementById('adv-date').value = new Date().toISOString().split('T')[0];
+                    fetchAdvances();
+                    calculatePayroll();
+                } else {
+                    const data = await res.json();
+                    showToast(data.message || "Lỗi tạo ứng lương", "error");
+                }
+            } catch (err) {
+                showToast("Lỗi kết nối", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-plus"></i> Tạo mới';
+            }
+        }
+
+        // Biến lưu trạng thái modal phê duyệt
+        let _pendingApproveId = null;
+        let _pendingApproveStatus = null;
+
+        function updateAdvanceStatus(id, status) {
+            _pendingApproveId     = id;
+            _pendingApproveStatus = status;
+
+            const isApprove = status === 'approved';
+            const modal     = document.getElementById('modal-approve-note');
+            const title     = document.getElementById('approve-note-title');
+            const confirmBtn = document.getElementById('approve-note-confirm-btn');
+
+            title.textContent = isApprove ? '✅ Xác nhận DUYỆT yêu cầu ứng lương' : '❌ Xác nhận TỪ CHỐI yêu cầu ứng lương';
+            title.className   = isApprove ? 'text-base font-bold text-emerald-700' : 'text-base font-bold text-rose-600';
+            confirmBtn.textContent = isApprove ? 'Duyệt' : 'Từ chối';
+            confirmBtn.className   = isApprove
+                ? 'px-4 py-2 text-xs font-semibold text-white bg-emerald-500 hover:bg-emerald-600 rounded-lg transition'
+                : 'px-4 py-2 text-xs font-semibold text-white bg-rose-500 hover:bg-rose-600 rounded-lg transition';
+
+            document.getElementById('approve-note-input').value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('approve-note-input').focus(), 50);
+        }
+
+        function cancelApproveNote() {
+            const modal = document.getElementById('modal-approve-note');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            _pendingApproveId = null;
+            _pendingApproveStatus = null;
+        }
+
+        async function confirmApproveNote() {
+            if (!_pendingApproveId || !_pendingApproveStatus) return;
+
+            const note   = document.getElementById('approve-note-input').value.trim();
+            const id     = _pendingApproveId;
+            const status = _pendingApproveStatus;
+            cancelApproveNote();
+
+            try {
+                const res = await fetch(`/api/salary-advances/${id}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                    },
+                    body: JSON.stringify({ status, manager_note: note })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message || 'Cập nhật thành công!', 'success');
+                    fetchAdvances();
+                    calculatePayroll();
+
+                    // Sau khi duyệt/từ chối: xoá nhân viên đó khỏi dropdown tạo mới
+                    const processedEmpId = data.data?.employee_id;
+                    if (processedEmpId) {
+                        const empSelect = document.getElementById('adv-employee-id');
+                        const optionToRemove = empSelect.querySelector(`option[value="${processedEmpId}"]`);
+                        if (optionToRemove) optionToRemove.remove();
+
+                        // Nếu nhân viên đang được chọn trong form là người vừa xử lý → reset form & ẩn panel
+                        if (empSelect.value === processedEmpId || empSelect.value === '') {
+                            empSelect.value = '';
+                            document.getElementById('form-salary-advance').reset();
+                            document.getElementById('adv-date').value = new Date().toISOString().split('T')[0];
+                            document.getElementById('adv-salary-info').classList.add('hidden');
+                            document.getElementById('adv-amount').placeholder = 'VD: 500000';
+                            document.getElementById('adv-amount').removeAttribute('max');
+                        }
+                    }
+                } else {
+                    showToast(data.message || 'Lỗi cập nhật trạng thái', 'error');
+                }
+            } catch (err) {
+                showToast('Lỗi kết nối', 'error');
+            }
         }
 
         function simulateExportCSV() {
@@ -1368,6 +1648,22 @@
 
         let weekDates = getWeekDates();
         let isViewAll = false;
+
+        function isSlotAvailable(shiftId, dateStr) {
+            if (!timetableStatsList) return true;
+            let parts = shiftId.split('-');
+            if (parts.length < 2) return true;
+            let start = parts[0];
+            let end = parts[1];
+            
+            let dObj = new Date(dateStr);
+            let dayOfWeek = dObj.getDay();
+            let maxSlots = (dayOfWeek === 0 || dayOfWeek === 6) ? 7 : 5;
+            
+            let stat = timetableStatsList.find(s => s.date === dateStr && s.startTime === start && s.endTime === end);
+            let count = stat ? parseInt(stat.count) : 0;
+            return count < maxSlots;
+        }
 
         function updateWeekPickerUI() {
             const picker = document.getElementById('week-picker');
@@ -1491,30 +1787,38 @@
                     let remaining = maxSlots - count;
                     let isFull = remaining <= 0;
 
-                    let statusColor = '';
-                    let bgColor = '';
-                    let icon = '';
+                    let innerContent = '';
                     if (isFull) {
                         statusColor = 'text-rose-500';
                         bgColor = 'bg-rose-500/10 hover:bg-rose-500/20';
-                        icon = '<i class="fa-solid fa-xmark text-rose-500 text-xl"></i>';
-                    } else if (remaining <= 2) {
-                        statusColor = 'text-amber-500';
-                        bgColor = 'bg-amber-500/10 hover:bg-amber-500/20';
-                        icon = '<i class="fa-solid fa-circle-plus text-amber-500 text-xl group-hover:scale-110 transition-transform"></i>';
+                        innerContent = `
+                            <i class="fa-solid fa-xmark text-rose-500 text-xl"></i>
+                            <div class="text-[11px] ${statusColor} mt-1.5 font-semibold">Đã đầy</div>
+                        `;
+                    } else if (count === 0) {
+                        statusColor = 'text-slate-400 group-hover:text-emerald-400 transition-colors';
+                        bgColor = 'bg-slate-800/20 hover:bg-emerald-500/10 border-dashed border-slate-700/50 hover:border-emerald-500/30 border-2';
+                        innerContent = `
+                            <div class="px-3 py-1.5 rounded bg-slate-700/50 text-slate-300 text-[11px] font-semibold group-hover:bg-emerald-500/20 group-hover:text-emerald-400 transition-colors shadow-sm">
+                                Đăng ký
+                            </div>
+                        `;
                     } else {
-                        statusColor = 'text-emerald-500';
-                        bgColor = 'bg-emerald-500/10 hover:bg-emerald-500/20';
-                        icon = '<i class="fa-solid fa-circle-plus text-emerald-500 text-xl group-hover:scale-110 transition-transform"></i>';
+                        statusColor = remaining <= 2 ? 'text-amber-500' : 'text-emerald-500';
+                        let iconColor = remaining <= 2 ? 'text-amber-500' : 'text-emerald-500';
+                        bgColor = remaining <= 2 ? 'bg-amber-500/10 hover:bg-amber-500/20' : 'bg-emerald-500/10 hover:bg-emerald-500/20';
+                        innerContent = `
+                            <i class="fa-solid fa-circle-plus ${iconColor} text-xl group-hover:scale-110 transition-transform"></i>
+                            <div class="text-[11px] ${statusColor} mt-1.5 font-semibold">Còn ${remaining} slot</div>
+                        `;
                     }
 
                     let cursorClass = isFull ? 'cursor-not-allowed' : 'cursor-pointer';
                     let clickHandler = isFull ? '' : `onclick="registerForShift('${d.dateStr}', '${shift.start}', '${shift.end}')"`;
 
                     row += `<td class="border-r border-b border-slate-800 p-0 h-[80px] align-middle ${cursorClass} group" ${clickHandler} title="${isFull ? 'Đã đầy' : 'Bấm để đăng ký'}">
-                        <div class="w-full h-full flex flex-col items-center justify-center ${bgColor} transition border border-transparent hover:border-slate-700">
-                            ${icon}
-                            <div class="text-[11px] ${statusColor} mt-1.5 font-semibold">${isFull ? 'Đã đầy' : `Còn ${remaining} slot`}</div>
+                        <div class="w-full h-full flex flex-col items-center justify-center ${bgColor} transition ${count === 0 ? '' : 'border border-transparent hover:border-slate-700'}">
+                            ${innerContent}
                         </div>
                     </td>`;
                 });
@@ -1558,16 +1862,28 @@
             document.getElementById('shift-modal').classList.remove('hidden');
         }
 
-        function handleCellClick(event, empId, dateStr) {
-            // Ignore clicks on inner elements (buttons, drag handles)
-            if (event.target.closest('button') || event.target.closest('[draggable]')) return;
+        function handleCellClick(event, shiftId, dateStr, force = false) {
+            // Ignore clicks if the slot is full and not forced
+            if (!force && !isSlotAvailable(shiftId, dateStr)) {
+                return;
+            }
+            // Ignore clicks on inner elements (buttons, drag handles) unless force=true
+            if (!force && (event.target.closest('button') || event.target.closest('[draggable]'))) return;
 
             // Populate the right sidebar form directly
             document.getElementById('sidebar-shift-date').value = dateStr;
 
+            if (shiftId && shiftId.includes('-')) {
+                const parts = shiftId.split('-');
+                if (parts.length === 2) {
+                    document.getElementById('sidebar-shift-start').value = parts[0];
+                    document.getElementById('sidebar-shift-end').value = parts[1];
+                }
+            }
+
             const empSelect = document.getElementById('sidebar-shift-emp');
             if (empSelect) {
-                empSelect.value = empId || '';
+                empSelect.value = ''; // Reset selection
                 // Scroll sidebar into view on smaller screens if needed
                 document.getElementById('sidebar-shift-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
@@ -1603,6 +1919,12 @@
                 return;
             }
 
+            const shiftId = `${startTime}-${endTime}`;
+            if (!isSlotAvailable(shiftId, dateStr)) {
+                showToast("Ca đã đầy, không thể đăng ký thêm!", "error");
+                return;
+            }
+
             try {
                 let url = `/api/shifts/register`;
                 let bodyData = { employee_id: empId, date: dateStr, startTime: startTime, endTime: endTime };
@@ -1615,6 +1937,13 @@
                 const data = await res.json();
                 if (!res.ok) { showToast(data.error || "Lỗi thao tác", "error"); return; }
                 showToast("Đã gửi yêu cầu đăng ký ca!", "success");
+                
+                // Optimistic UI update
+                let stat = timetableStatsList.find(s => s.date === dateStr && s.startTime === startTime && s.endTime === endTime);
+                if (stat) stat.count = parseInt(stat.count) + 1;
+                else timetableStatsList.push({ date: dateStr, startTime: startTime, endTime: endTime, count: 1 });
+                renderTimetable(); // Local update instantly
+                
                 fetchShifts();
             } catch (e) { showToast("Lỗi kết nối", "error"); }
         }
@@ -1634,6 +1963,12 @@
 
             if (!empId) return;
 
+            const shiftId = `${startTime}-${endTime}`;
+            if (!isSlotAvailable(shiftId, dateStr)) {
+                showToast("Ca đã đầy, không thể đăng ký thêm!", "error");
+                return;
+            }
+
             try {
                 const res = await fetch(`/api/shifts/register`, {
                     method: 'POST',
@@ -1644,6 +1979,14 @@
                 if (!res.ok) { showToast(data.error || "Lỗi đăng ký", "error"); return; }
                 showToast("Đã gửi yêu cầu đăng ký ca!", "success");
                 closeRegisterShiftModal();
+                
+                // Optimistic UI update for instant feedback
+                let stat = timetableStatsList.find(s => s.date === dateStr && s.startTime === startTime && s.endTime === endTime);
+                if (stat) stat.count = parseInt(stat.count) + 1;
+                else timetableStatsList.push({ date: dateStr, startTime: startTime, endTime: endTime, count: 1 });
+                renderTimetable();
+                
+                // Sync with server in background
                 fetchTimetableStats();
                 fetchRegistrations();
             } catch (e) { showToast("Lỗi kết nối", "error"); }
@@ -1661,10 +2004,15 @@
             } catch (err) { console.error(err); }
         }
 
-        function renderRegistrations() {
+        let regCurrentPage = 1;
+        const REG_PER_PAGE = 5;
+
+        function renderRegistrations(page) {
             const list = document.getElementById('sidebar-registrations-list');
             const title = document.getElementById('sidebar-registrations-title');
             if (!list) return;
+
+            if (page !== undefined) regCurrentPage = page;
 
             const pendingCount = registrationsList.filter(r => r.status === 'pending').length;
             if (title) title.innerText = pendingCount;
@@ -1674,7 +2022,13 @@
                 list.innerHTML = '<div class="text-center text-slate-500 py-6 text-[11px]">Không có yêu cầu nào.</div>';
                 return;
             }
-            registrationsList.forEach(r => {
+
+            const totalPages = Math.ceil(registrationsList.length / REG_PER_PAGE);
+            if (regCurrentPage > totalPages) regCurrentPage = totalPages;
+            const start = (regCurrentPage - 1) * REG_PER_PAGE;
+            const pageItems = registrationsList.slice(start, start + REG_PER_PAGE);
+
+            pageItems.forEach(r => {
                 const formattedDate = new Date(r.date).toLocaleDateString('vi-VN', { weekday: 'short', month: 'numeric', day: 'numeric' });
                 let hour = parseInt(r.startTime.split(':')[0]);
                 let shiftName = '';
@@ -1728,7 +2082,27 @@
                     </div>
                 `;
             });
+
+            // Render pagination controls
+            if (totalPages > 1) {
+                let paginationHtml = `<div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-800">
+                    <span class="text-[10px] text-slate-500">${start + 1}–${Math.min(start + REG_PER_PAGE, registrationsList.length)} / ${registrationsList.length} yêu cầu</span>
+                    <div class="flex items-center gap-1">
+                        <button onclick="renderRegistrations(${regCurrentPage - 1})" ${regCurrentPage <= 1 ? 'disabled' : ''} class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-xs">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>`;
+                for (let p = 1; p <= totalPages; p++) {
+                    paginationHtml += `<button onclick="renderRegistrations(${p})" class="w-7 h-7 flex items-center justify-center rounded-lg text-[11px] font-semibold transition-colors ${p === regCurrentPage ? 'bg-brand-600 text-white shadow-lg' : 'text-slate-400 hover:text-white hover:bg-slate-700'}">${p}</button>`;
+                }
+                paginationHtml += `<button onclick="renderRegistrations(${regCurrentPage + 1})" ${regCurrentPage >= totalPages ? 'disabled' : ''} class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-xs">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>`;
+                list.innerHTML += paginationHtml;
+            }
         }
+
 
 
         async function approveRegistration(id) {
@@ -1905,8 +2279,10 @@
                     });
 
                     let currentCount = cellShifts.length;
-                    let isFull = currentCount >= maxSlots;
-                    let fullBadge = isFull ? `<span class="text-[9px] px-1.5 py-0.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full font-semibold mb-2 inline-block"><i class="fa-solid fa-lock text-[8px]"></i> Đã đầy (${currentCount}/${maxSlots})</span>` : `<span class="text-[9px] px-1.5 py-0.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 rounded-full mb-2 inline-block"><i class="fa-solid fa-check text-[8px]"></i> ${currentCount}/${maxSlots} slot</span>`;
+                    let isFull = !isSlotAvailable(shiftType.id, d);
+                    let stat = timetableStatsList.find(s => s.date === d && s.startTime === shiftType.id.split('-')[0] && s.endTime === shiftType.id.split('-')[1]);
+                    let actualTotalCount = stat ? parseInt(stat.count) : currentCount;
+                    let fullBadge = isFull ? `<span class="text-[9px] px-1.5 py-0.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-full font-semibold mb-2 inline-block"><i class="fa-solid fa-lock text-[8px]"></i> Đã đầy (${actualTotalCount}/${maxSlots})</span>` : `<span class="text-[9px] px-1.5 py-0.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 rounded-full mb-2 inline-block"><i class="fa-solid fa-check text-[8px]"></i> ${actualTotalCount}/${maxSlots} slot</span>`;
                     
                     if (cellContent !== '') {
                         cellContent = fullBadge + cellContent;
@@ -1921,18 +2297,40 @@
                                 </div>
                         </td>`;
                     } else {
-                        row += `<td class="p-2 border-r border-b border-slate-700 h-[120px] align-top bg-slate-900/20 transition-all duration-300 hover:bg-slate-800/60 cursor-pointer relative group" 
+                        let innerHtml = '';
+                        if (cellContent === '') {
+                            innerHtml = `
+                                <div class="h-full min-h-[90px] w-full flex flex-col items-center justify-center gap-2 group-hover:bg-slate-800/40 rounded-xl transition-all duration-300 border border-dashed border-transparent group-hover:border-brand-500/30">
+                                    <span class="text-slate-600/40 text-[11px] font-medium italic group-hover:opacity-0 transition-opacity duration-300">Trống (0/${maxSlots})</span>
+                                    <div class="absolute opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-brand-600 to-brand-500 text-white rounded-lg text-[10px] font-bold transition-all duration-300 shadow-lg shadow-brand-500/25 pointer-events-none">
+                                        <i class="fa-solid fa-plus text-[10px]"></i> Đăng ký
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            let addBtn = '';
+                            if (!isFull) {
+                                addBtn = `
+                                <div class="absolute top-2 right-2 w-7 h-7 flex items-center justify-center bg-brand-500 text-white rounded-full opacity-0 group-hover:opacity-100 shadow-lg transform scale-90 group-hover:scale-100 transition-all duration-300 hover:bg-brand-400 hover:shadow-brand-500/50 z-10 cursor-pointer" title="Đăng ký ca làm" onclick="event.stopPropagation(); handleCellClick(event, '${shiftType.id}', '${d}', true)">
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                </div>`;
+                            }
+                            innerHtml = `
+                                ${cellContent}
+                                ${addBtn}
+                            `;
+                        }
+
+                        let clickHandler = isFull ? '' : `onclick="handleCellClick(event, '${shiftType.id}', '${d}')"`;
+                        let cursorClass = isFull ? 'cursor-not-allowed' : 'cursor-pointer';
+                        let pointerEvents = (isFull && !CAN_MANAGE_SHIFTS) ? 'pointer-events-none' : '';
+                        let bgClass = isFull ? 'bg-rose-900/10' : 'bg-slate-900/20';
+
+                        row += `<td class="p-2 border-r border-b border-slate-700 h-[120px] align-top ${bgClass} transition-all duration-300 ${!isFull ? 'hover:bg-slate-800/60' : ''} ${cursorClass} ${pointerEvents} relative group" 
                                 ondragover="allowDrop(event)" 
                                 ondrop="dropShift(event, '${shiftType.id}', '${d}')"
-                                onclick="handleCellClick(event, '${shiftType.id}', '${d}')">
-                                ${cellContent || `
-                                    <div class="h-full min-h-[90px] w-full flex flex-col items-center justify-center gap-2 group-hover:bg-slate-800/40 rounded-xl transition-all duration-300 border border-dashed border-transparent group-hover:border-brand-500/30">
-                                        <span class="text-slate-600/40 text-[11px] font-medium italic group-hover:opacity-0 transition-opacity duration-300">Trống (${currentCount}/${maxSlots})</span>
-                                        <button class="absolute opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white rounded-lg text-[10px] font-bold transition-all duration-300 shadow-lg shadow-brand-500/25 pointer-events-none">
-                                            <i class="fa-solid fa-plus text-[10px]"></i> Đăng ký
-                                        </button>
-                                    </div>
-                                `}
+                                ${clickHandler}>
+                                ${innerHtml}
                         </td>`;
                     }
                 });
@@ -1970,6 +2368,11 @@
             
             if (!targetShiftTime) return;
             
+            if (!isSlotAvailable(targetShiftTime, targetDate)) {
+                showToast("Ca đã đầy, không thể thả nhân viên vào đây.", "error");
+                return;
+            }
+
             let startTime = targetShiftTime.split('-')[0];
             let endTime = targetShiftTime.split('-')[1];
 

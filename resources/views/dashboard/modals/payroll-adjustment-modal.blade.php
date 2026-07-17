@@ -4,7 +4,7 @@
         <div
             class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md mx-4 shadow-2xl overflow-hidden transform scale-95 transition-transform">
             <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
-                <h3 class="text-lg font-bold text-white tracking-tight">Sửa phụ cấp & thưởng/phạt</h3>
+                <h3 class="text-lg font-bold text-white tracking-tight">Sửa thưởng/phạt</h3>
                 <button type="button" onclick="closePayrollAdjustmentModal()"
                     class="text-slate-400 hover:text-white transition bg-slate-800/50 hover:bg-slate-700/50 w-8 h-8 rounded-full flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
@@ -13,12 +13,6 @@
             <form id="form-payroll-adjustment" onsubmit="savePayrollAdjustment(event)" class="p-6 space-y-5">
                 <input type="hidden" id="adj-emp-id">
                 <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">Phụ cấp (VNĐ)</label>
-                        <input type="number" id="adj-allowance"
-                            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition placeholder:text-slate-600"
-                            placeholder="VD: 300000">
-                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider text-emerald-400">Thưởng (VNĐ)</label>
                         <input type="number" id="adj-bonus"

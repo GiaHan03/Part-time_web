@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Hệ Thống Quản Lý Nhân Viên Làm Thêm (Part-time)</title>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
@@ -46,12 +47,6 @@
 <body class="text-slate-800 min-h-screen flex flex-col font-sans">
 
         @include('dashboard.header')
-<!-- Global Alert Banner -->
-    <div id="global-shift-alert" class="hidden bg-rose-500/90 border-b border-rose-600 px-6 py-2.5 text-white shadow-md relative z-30 flex items-center justify-center gap-3 transition-all duration-500">
-        <i class="fa-solid fa-bullhorn text-sm animate-bounce shrink-0"></i>
-        <div id="global-shift-alert-text" class="text-xs font-bold tracking-wide text-center"></div>
-    </div>
-
     <div class="flex flex-1">
             @include('dashboard.sidebar')
 <!-- Main Content Area -->
@@ -157,6 +152,7 @@
     @include('dashboard.modals.edit-shift-employee-modal')
     @include('dashboard.modals.payroll-adjustment-modal')
     @include('dashboard.modals.payslip-modal')
+    @include('dashboard.modals.salary-advance-modal')
     @include('dashboard.scripts')
 </body>
 

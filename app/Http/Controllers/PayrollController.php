@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\Timekeeping;
 use App\Models\Setting;
 use App\Models\PayrollMonthlyData;
+use App\Models\SalaryAdvance;
 use Illuminate\Http\Request;
 
 class PayrollController extends Controller
@@ -41,11 +42,18 @@ class PayrollController extends Controller
             // Get or create monthly data
             $monthlyData = PayrollMonthlyData::firstOrCreate(
                 ['employeeId' => $emp->id, 'month' => $month, 'year' => $year],
-                ['allowance' => 0, 'bonus' => 0, 'penalty' => 0, 'status' => 'unpaid']
+                ['bonus' => 0, 'penalty' => 0, 'status' => 'unpaid']
             );
 
-            if ($emp->status === 'active' || $totalHours > 0 || $monthlyData->allowance > 0 || $monthlyData->bonus > 0 || $monthlyData->penalty > 0) {
-                $totalWage = $basicSalary + $monthlyData->allowance + $monthlyData->bonus - $monthlyData->penalty;
+            // Calculate total advance for the month
+            $totalAdvance = SalaryAdvance::where('employee_id', $emp->id)
+                ->whereMonth('date', $month)
+                ->whereYear('date', $year)
+                ->where('status', 'approved')
+                ->sum('amount');
+
+            if ($emp->status === 'active' || $totalHours > 0 || $monthlyData->bonus > 0 || $monthlyData->penalty > 0 || $totalAdvance > 0) {
+                $totalWage = $basicSalary + $monthlyData->bonus - $monthlyData->penalty - $totalAdvance;
                 if ($totalWage < 0) $totalWage = 0; // Prevent negative salary
                 
                 $payrollReport[] = [
@@ -55,7 +63,7 @@ class PayrollController extends Controller
                     'hourlyWage' => $wage,
                     'totalHours' => round($totalHours, 2),
                     'basicSalary' => round($basicSalary),
-                    'allowance' => $monthlyData->allowance,
+                    'advance' => $totalAdvance,
                     'bonus' => $monthlyData->bonus,
                     'penalty' => $monthlyData->penalty,
                     'totalWage' => round($totalWage),
@@ -80,7 +88,6 @@ class PayrollController extends Controller
             'employeeId' => 'required|string',
             'month' => 'required|integer',
             'year' => 'required|integer',
-            'allowance' => 'nullable|numeric',
             'bonus' => 'nullable|numeric',
             'penalty' => 'nullable|numeric',
         ]);
@@ -93,7 +100,6 @@ class PayrollController extends Controller
             return response()->json(['error' => 'Không thể sửa lương đã thanh toán.'], 400);
         }
         
-        if ($request->has('allowance')) $monthlyData->allowance = $request->allowance;
         if ($request->has('bonus')) $monthlyData->bonus = $request->bonus;
         if ($request->has('penalty')) $monthlyData->penalty = $request->penalty;
         

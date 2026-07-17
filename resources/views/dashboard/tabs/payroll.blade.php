@@ -14,7 +14,7 @@
                         <div class="space-y-1.5">
                             <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Chọn
                                 năm</label>
-                            <select id="payroll-year"
+                            <select id="payroll-year" onchange="calculatePayroll()"
                                 class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-brand-500">
                                 <option value="2026" selected>2026</option>
                                 <option value="2027">2027</option>
@@ -23,7 +23,7 @@
                         <div class="space-y-1.5">
                             <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Chọn
                                 tháng</label>
-                            <select id="payroll-month"
+                            <select id="payroll-month" onchange="calculatePayroll()"
                                 class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-brand-500">
                                 <option value="1">Tháng 1</option>
                                 <option value="2">Tháng 2</option>
@@ -39,9 +39,9 @@
                                 <option value="12">Tháng 12</option>
                             </select>
                         </div>
-                        <button onclick="calculatePayroll()"
-                            class="px-5 py-2 bg-brand-600 hover:bg-brand-500 rounded-lg text-xs font-semibold text-white transition flex items-center gap-2 shadow-lg shadow-brand-650/15">
-                            <i class="fa-solid fa-calculator"></i> Tính lương
+                        <button onclick="openAdvanceModal()"
+                            class="px-5 py-2 bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/30 rounded-lg text-xs font-semibold text-rose-400 transition flex items-center gap-2">
+                            <i class="fa-solid fa-hand-holding-dollar"></i> Quản lý Ứng lương
                         </button>
                     </div>
 
@@ -51,10 +51,11 @@
                                 <tr
                                     class="bg-slate-900/30 border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                                     <th class="p-4">Nhân viên</th>
-                                    <th class="p-4">Lương cơ bản</th>
-                                    <th class="p-4">Phụ cấp</th>
+                                    <th class="p-4">Lương theo giờ</th>
+                                    <th class="p-4">Tổng giờ</th>
                                     <th class="p-4 text-emerald-400">Thưởng</th>
                                     <th class="p-4 text-rose-400">Phạt</th>
+                                    <th class="p-4 text-rose-400">Đã ứng</th>
                                     <th class="p-4 text-right text-amber-400">Tổng thực nhận</th>
                                     <th class="p-4 text-center">Trạng thái</th>
                                     <th class="p-4 text-center">Thao tác</th>
@@ -62,7 +63,7 @@
                             </thead>
                             <tbody id="payroll-tbody" class="divide-y divide-slate-800/50">
                                 <tr>
-                                    <td colspan="7" class="p-8 text-center text-slate-500">Chọn cấu hình lọc tháng ở
+                                    <td colspan="9" class="p-8 text-center text-slate-500">Chọn cấu hình lọc tháng ở
                                         trên để bắt đầu tính lương.</td>
                                 </tr>
                             </tbody>
